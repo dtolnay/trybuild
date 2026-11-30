@@ -111,6 +111,10 @@ pub(crate) fn build_dependencies(project: &mut Project) -> Result<()> {
         }
     }
 
+    // Must be known before building dependencies, otherwise they would be built with different
+    // rustflags than the tests and then built again for them.
+    project.zthreads = zthreads_supported(project);
+
     let mut command = cargo(project);
     command
         .arg(if project.has_pass { "build" } else { "check" })

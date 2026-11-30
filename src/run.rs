@@ -53,7 +53,7 @@ impl Runner {
         let mut tests = expand_globs(&self.tests);
         filter(&mut tests);
 
-        let (mut project, _lock) = (|| {
+        let (project, _lock) = (|| {
             let mut project = self.prepare(&tests)?;
             let lock = Lock::acquire(path!(project.dir / ".lock"))?;
             self.write(&mut project)?;
@@ -63,8 +63,6 @@ impl Runner {
             message::prepare_fail(err);
             panic!("tests failed");
         });
-
-        project.zthreads = cargo::zthreads_supported(&project);
 
         print!("\n\n");
 
