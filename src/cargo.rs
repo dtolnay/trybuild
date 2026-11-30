@@ -111,6 +111,8 @@ pub(crate) fn build_dependencies(project: &mut Project) -> Result<()> {
         }
     }
 
+    project.zthreads = zthreads_supported(project);
+
     let mut command = cargo(project);
     command
         .arg(if project.has_pass { "build" } else { "check" })
