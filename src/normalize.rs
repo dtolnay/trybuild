@@ -66,6 +66,7 @@ normalizations! {
     UnindentSuggestion,
     CustomRegistry,
     MorePathDependencies,
+    SeparateCrateNameInOutPath,
     // New normalization steps are to be inserted here at the end so that any
     // snapshots saved before your normalization change remain passing.
 }
@@ -208,6 +209,7 @@ impl<'a> Filter<'a> {
             if line_lower.find(&target_dir_pat) == Some(indent + 4) {
                 let mut offset = indent + 4 + target_dir_pat.len();
                 let mut out_dir_crate_name = None;
+                let mut last_component = None;
                 while let Some(slash) = line[offset..].find('/') {
                     let component = &line[offset..offset + slash];
                     if component == "out" {
@@ -222,10 +224,16 @@ impl<'a> Filter<'a> {
                         && is_ascii_lowercase_hex(&component[component.len() - 16..])
                     {
                         out_dir_crate_name = Some(&component[..component.len() - 17]);
+                    } else if self.normalization >= SeparateCrateNameInOutPath
+                        && component.len() == 16
+                        && is_ascii_lowercase_hex(component)
+                    {
+                        out_dir_crate_name = last_component;
                     } else {
                         out_dir_crate_name = None;
                     }
                     offset += slash + 1;
+                    last_component = Some(component);
                 }
             } else if let Some(i) = line_lower.find(&source_dir_pat) {
                 if self.normalization >= RelativeToDir && i == indent + 4 {
