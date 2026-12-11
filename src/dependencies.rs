@@ -7,11 +7,11 @@ use serde::de::value::StrDeserializer;
 use serde::de::{self, Deserialize, Deserializer, Visitor};
 use serde::ser::{Serialize, Serializer};
 use serde_derive::{Deserialize, Serialize};
-use serde_json::Value;
 use std::collections::BTreeMap as Map;
 use std::fmt;
 use std::fs;
 use std::path::PathBuf;
+use toml::Value;
 
 pub(crate) fn get_manifest(manifest_dir: &Directory) -> Result<Manifest, Error> {
     let cargo_toml_path = manifest_dir.join("Cargo.toml");
@@ -290,4 +290,19 @@ impl<'de> Deserialize<'de> for Dependency {
 
         deserializer.deserialize_any(DependencyVisitor)
     }
+}
+
+#[test]
+fn test_workspace_profile_numbers_serialize_as_toml_numbers() {
+    let manifest: WorkspaceManifest = toml::from_str(
+        "
+        [profile.dev]
+        opt-level = 1
+        ",
+    )
+    .unwrap();
+
+    let serialized = toml::to_string(&manifest.profile).unwrap();
+    assert!(!serialized.contains("$serde_json::private::Number"));
+    assert!(serialized.contains("opt-level = 1"));
 }
