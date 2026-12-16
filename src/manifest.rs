@@ -1,10 +1,10 @@
 use crate::dependencies::{Dependency, Patch, RegistryPatch, TargetDependencies};
 use serde::ser::{SerializeMap, Serializer};
 use serde_derive::{Deserialize, Serialize};
-use serde_json::Value;
 use std::collections::BTreeMap as Map;
 use std::ffi::OsStr;
 use std::path::PathBuf;
+use toml::Value;
 
 #[derive(Serialize, Debug)]
 pub(crate) struct Manifest {
